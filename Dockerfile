@@ -1,20 +1,17 @@
-FROM python:3.10.8-slim-buster
+FROM python:3.11-slim
 
-# Install system dependencies including ffmpeg
-RUN apt-get update && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends \
-    gcc \
-    libffi-dev \
-    musl-dev \
-    ffmpeg \
-    aria2 \
-    python3-pip \
-    && apt-get clean \
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl git procps \
     && rm -rf /var/lib/apt/lists/*
 
-COPY . /app/
-WORKDIR /app/
+COPY testing.txt .
+RUN pip install --no-cache-dir -r testing.txt
 
-RUN pip3 install --no-cache-dir --upgrade --requirement requirements.txt
+COPY . .
 
-CMD python3 main.py
+EXPOSE 8000
+
+CMD ["python3", "hub_agent.py", "--exec", "python3 test.py"]
