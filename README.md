@@ -1,81 +1,26 @@
-<p align="center">
-  <h1 align="center">TXT-LEECH-BOT</h1>
-</p>
+# hermes-exec
 
-A Telegram bot that can download videos from text files containing links, with support for DRM protected content.
-
-## Features
-
-- Download videos from text files
-- Support for multiple video qualities
-- DRM protected content support
-- Custom thumbnail support
-- Progress tracking
-- Batch processing
-
-## Deployment Methods
-
-### Deploy to Heroku
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/20255-ee-085/TXT-LEECH-BOT)
-
-1. Create a Heroku account (skip if you already have one)
-2. Click the Deploy button above
-3. Fill in the required environment variables:
-   - `API_ID`: Get from my.telegram.org
-   - `API_HASH`: Get from my.telegram.org
-   - `BOT_TOKEN`: Get from @BotFather
-4. Click "Deploy App"
-5. Once deployed, ensure the worker dyno is enabled
-
-### Google Colab
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/20255-ee-085/TXT-LEECH-BOT/blob/main/TXT_Leech_Bot.ipynb)
-
-1. Open the Colab notebook using the button above
-2. Fill in your credentials in the notebook
-3. Run all cells
-4. Bot will be active while the Colab notebook is running
-
-### Local Deployment
-
-1. Clone the repository
-```bash
-git clone https://github.com/20255-ee-085/TXT-LEECH-BOT
-cd TXT-LEECH-BOT
-```
-
-2. Install dependencies
-```bash
-pip install -r requirements.txt
-```
-
-3. Create .env file with your credentials
-```
-API_ID=your_api_id
-API_HASH=your_api_hash
-BOT_TOKEN=your_bot_token
-```
-
-4. Run the bot
-```bash
-python3 main.py
-```
+Minimal HTTP `/exec` runner for AI agents (Tailscale, OpenSSH, proxy, and backup removed).
 
 ## Environment Variables
+- `SSH_TOKEN` (or `EXEC_TOKEN`): Secret token for `POST /exec`. If unset, a random token is generated and printed in logs.
+- `PORT`: Listening port (default `10000`).
+- `RAM_LIMIT_MB` / `CPU_LIMIT`: Optional container limits for `oomguard.py` and `cgshim.py`.
+- `EXEC_MAX_SECONDS` (default `3600`), `EXEC_MAX_OUT_KB` (default `1024`).
 
-- `API_ID` - Get from my.telegram.org
-- `API_HASH` - Get from my.telegram.org
-- `BOT_TOKEN` - Get from @BotFather
+## Usage (AI Agent)
+```bash
+curl -s -X POST https://YOUR-URL/exec \
+  -H "X-Ssh-Token: YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"cmd":"ls -la /root && free -m","timeout":60,"cwd":"/root"}'
+```
 
-## Commands
+Response:
+```json
+{"rc": 0, "output": "...", "timed_out": false, "truncated": false, "seconds": 0.1}
+```
 
-- `/start` - Check if bot is alive
-- `/upload` - Start the download process
-- `/stop` - Stop ongoing process
-
-## Credits
-
-- Created by [@JOHN FR34K](https://t.me/JOHN_FR34K)
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Health Check
+- `GET /health` -> `200 ok`
+- `GET /` -> `200 {"status": "ok", "service": "hermes-exec"}`

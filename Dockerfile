@@ -1,17 +1,15 @@
-FROM python:3.11-slim
+FROM debian:bookworm-slim
 
-WORKDIR /app
-ENV PYTHONUNBUFFERED=1
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl git procps \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash git curl ca-certificates python3 procps \
     && rm -rf /var/lib/apt/lists/*
 
-COPY testing.txt .
-RUN pip install --no-cache-dir -r testing.txt
+WORKDIR /app
+COPY start.sh app.py oomguard.py cgshim.py /app/
 
-COPY . .
+RUN chmod +x /app/start.sh /app/cgshim.py \
+ && for c in free nproc uptime top df lscpu; do ln -sf /app/cgshim.py /usr/local/bin/$c; done
 
-EXPOSE 8000
-
-CMD ["python3", "hub_agent.py", "--exec", "python3 test.py"]
+ENV PORT=10000 TZ=Asia/Kolkata
+EXPOSE 10000
+CMD ["/app/start.sh"]
